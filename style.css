@@ -350,6 +350,13 @@ a.site-tag:focus-visible {
     outline: none;
 }
 
+.cta:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
 .panel {
     padding: var(--space-section) clamp(1.5rem, 6vw, 3rem);
 }

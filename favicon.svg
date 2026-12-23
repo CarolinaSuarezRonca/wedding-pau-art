@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Pau y Arturo</title>
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8383a3"/>
+      <stop offset="1" stop-color="#5c5c78"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#fondo)"/>
+  <g fill="none" stroke-width="5.5">
+    <circle cx="23.5" cy="40" r="14" stroke="#f7f4ef"/>
+    <circle cx="40.5" cy="40" r="14" stroke="#ddd3c8"/>
+    <path d="M24.72 26.05A14 14 0 0 1 36.81 35.67" stroke="#f7f4ef"/>
+  </g>
+  <path transform="translate(32 14.5)" d="M0 6.5C-7 1.2-9-1.8-9-5a4.8 4.8 0 0 1 9-2.4A4.8 4.8 0 0 1 9-5C9-1.8 7 1.2 0 6.5z" fill="#f7f4ef"/>
+</svg>

@@ -1405,8 +1405,7 @@ a.site-tag:focus-visible {
 }
 
 /* Contact */
-.panel--mist .contact-actions,
-.panel--rsvp .contact-actions {
+.panel--mist .contact-actions {
     margin-top: 2rem;
     display: flex;
     flex-wrap: wrap;

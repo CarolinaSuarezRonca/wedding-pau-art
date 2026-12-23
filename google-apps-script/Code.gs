@@ -16,8 +16,7 @@ var DIETARY_VALUES = [
     "Vegetariano",
     "Vegano",
     "Celíaco / sin gluten",
-    "Sin lactosa",
-    "Otra"
+    "Sin lactosa"
 ];
 
 function doPost(e) {

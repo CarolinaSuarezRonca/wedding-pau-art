@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="robots" content="noindex, nofollow">
+        <title>Confirmación de asistencia — Pau y Arturo</title>
+        <meta name="description" content="Confirmación de asistencia a la boda de Pau y Arturo. Punta del Este, 27 de febrero de 2027.">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="style.css?v=4">
+    </head>
+    <body class="page-rsvp">
+        <header class="site-header">
+            <a href="index.html" class="site-tag">Pau y Arturo</a>
+        </header>
+        <main>
+            <section class="panel panel--cream rsvp" aria-labelledby="rsvp-heading">
+                <div class="rsvp__wrap">
+                    <header class="section-intro rsvp__intro">
+                        <p class="section-intro__kicker">RSVP</p>
+                        <h1 id="rsvp-heading">Confirmación de asistencia</h1>
+                    </header>
+
+                    <div class="rsvp__card">
+                        <noscript>
+                            <p class="rsvp__status rsvp__status--error">Para enviar este formulario hace falta tener JavaScript activado en el navegador.</p>
+                        </noscript>
+
+                        <!-- Si se cambian los valores (value) de las opciones, hay que cambiarlos también en google-apps-script/Code.gs -->
+                        <form class="rsvp-form" id="rsvp-form" method="post">
+                            <div class="rsvp-form__field">
+                                <label class="rsvp-form__label" for="rsvp-name">Nombre completo</label>
+                                <input
+                                    class="rsvp-form__control"
+                                    type="text"
+                                    id="rsvp-name"
+                                    name="nombre"
+                                    autocomplete="name"
+                                    maxlength="120"
+                                    aria-describedby="rsvp-name-error"
+                                    required
+                                >
+                                <p class="rsvp-form__error" id="rsvp-name-error" hidden>Falta completar el nombre.</p>
+                            </div>
+
+                            <fieldset class="rsvp-form__field" id="rsvp-attendance" aria-describedby="rsvp-attendance-error">
+                                <legend class="rsvp-form__label">¿Vas a acompañarnos?</legend>
+                                <div class="rsvp-form__options">
+                                    <label class="rsvp-form__option">
+                                        <input type="radio" name="asistencia" value="Sí" required>
+                                        <span>Sí, ahí estaré</span>
+                                    </label>
+                                    <label class="rsvp-form__option">
+                                        <input type="radio" name="asistencia" value="No" required>
+                                        <span>No podré asistir</span>
+                                    </label>
+                                </div>
+                                <p class="rsvp-form__error" id="rsvp-attendance-error" hidden>Falta indicar si vas a asistir.</p>
+                            </fieldset>
+
+                            <div class="rsvp-form__field">
+                                <label class="rsvp-form__label" for="rsvp-dietary">Restricción alimentaria</label>
+                                <select class="rsvp-form__control rsvp-form__control--select" id="rsvp-dietary" name="restriccion">
+                                    <option value="Ninguna" selected>Ninguna</option>
+                                    <option value="Vegetariano">Vegetariano</option>
+                                    <option value="Vegano">Vegano</option>
+                                    <option value="Celíaco / sin gluten">Celíaco / sin gluten</option>
+                                    <option value="Sin lactosa">Sin lactosa</option>
+                                    <option value="Otra">Otra</option>
+                                </select>
+                            </div>
+
+                            <button class="cta rsvp-form__submit" id="rsvp-submit" type="submit">Enviar</button>
+                        </form>
+
+                        <div class="rsvp__status" id="rsvp-status" role="status" aria-live="polite" tabindex="-1"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        <footer class="site-footer">
+            <p>&copy; 2026 Pau y Arturo · <a href="index.html">Inicio</a></p>
+        </footer>
+        <script>
+            (function () {
+                // Pegar entre las comillas la URL de la aplicación web de Google Apps Script (termina en /exec).
+                // Pasos: google-apps-script/README.md
+                var GOOGLE_SCRIPT_URL = "";
+
+                var TIMEOUT_MS = 30000;
+                var SUBMIT_TEXT = "Enviar";
+                var SENDING_TEXT = "Enviando…";
+                var MSG_NOT_CONFIGURED = "El formulario todavía no está habilitado, así que tu respuesta no se envió.";
+                var MSG_UNCONFIRMED = "No pudimos confirmar que tu respuesta se haya guardado. Los datos siguen acá para volver a enviarlos en unos minutos.";
+                var MSG_THANKS_YES = "¡Gracias! Tu respuesta quedó registrada. ¡Nos vemos en Punta del Este!";
+                var MSG_THANKS_NO = "Tu respuesta quedó registrada. ¡Gracias por avisarnos!";
+
+                var form = document.getElementById("rsvp-form");
+                var nameInput = document.getElementById("rsvp-name");
+                var nameError = document.getElementById("rsvp-name-error");
+                var attendanceError = document.getElementById("rsvp-attendance-error");
+                var attendanceInputs = form.querySelectorAll('input[name="asistencia"]');
+                var dietarySelect = document.getElementById("rsvp-dietary");
+                var submitButton = document.getElementById("rsvp-submit");
+                var statusEl = document.getElementById("rsvp-status");
+                var sending = false;
+
+                // La validación se hace acá para mostrar los avisos en español y con el estilo del sitio.
+                form.noValidate = true;
+
+                function isConfigured() {
+                    return /^https:\/\/script\.google\.com\/.+\/exec$/.test(GOOGLE_SCRIPT_URL);
+                }
+
+                function selectedAttendance() {
+                    for (var i = 0; i < attendanceInputs.length; i++) {
+                        if (attendanceInputs[i].checked) return attendanceInputs[i].value;
+                    }
+                    return "";
+                }
+
+                function setNameInvalid(invalid) {
+                    nameError.hidden = !invalid;
+                    nameInput.setAttribute("aria-invalid", invalid ? "true" : "false");
+                }
+
+                function setStatus(message, type) {
+                    statusEl.className = "rsvp__status" + (type ? " rsvp__status--" + type : "");
+                    statusEl.textContent = message;
+                }
+
+                // En el celular el aviso puede quedar fuera de la pantalla, y parecería que no pasó nada.
+                function showError(message) {
+                    setStatus(message, "error");
+                    // Al desactivarse durante el envío, el botón pierde el foco del teclado.
+                    if (document.activeElement === document.body) submitButton.focus({ preventScroll: true });
+                    statusEl.scrollIntoView({ block: "center" });
+                }
+
+                // Centrado, para que el encabezado fijo no tape el campo.
+                function focusField(input) {
+                    input.focus({ preventScroll: true });
+                    input.scrollIntoView({ block: "center" });
+                }
+
+                function setSending(value) {
+                    sending = value;
+                    submitButton.disabled = value;
+                    submitButton.textContent = value ? SENDING_TEXT : SUBMIT_TEXT;
+                }
+
+                function validate(name, attendance) {
+                    setNameInvalid(!name);
+                    attendanceError.hidden = !!attendance;
+                    if (!name) focusField(nameInput);
+                    else if (!attendance) focusField(attendanceInputs[0]);
+                    return !!(name && attendance);
+                }
+
+                // Sin cabeceras propias: Apps Script no responde al preflight de CORS.
+                function send(data) {
+                    var controller = new AbortController();
+                    var timer = setTimeout(function () {
+                        controller.abort();
+                    }, TIMEOUT_MS);
+
+                    return fetch(GOOGLE_SCRIPT_URL, {
+                        method: "POST",
+                        body: new URLSearchParams(data),
+                        signal: controller.signal
+                    })
+                        .then(function (response) {
+                            if (!response.ok) throw new Error("HTTP " + response.status);
+                            return response.json();
+                        })
+                        .finally(function () {
+                            clearTimeout(timer);
+                        });
+                }
+
+                nameInput.addEventListener("input", function () {
+                    if (nameInput.value.trim()) setNameInvalid(false);
+                });
+
+                form.addEventListener("change", function () {
+                    if (selectedAttendance()) attendanceError.hidden = true;
+                });
+
+                form.addEventListener("submit", function (event) {
+                    event.preventDefault();
+                    if (sending) return;
+
+                    var name = nameInput.value.trim();
+                    var attendance = selectedAttendance();
+                    setStatus("");
+                    if (!validate(name, attendance)) return;
+
+                    if (!isConfigured()) {
+                        showError(MSG_NOT_CONFIGURED);
+                        return;
+                    }
+
+                    setSending(true);
+                    send({ nombre: name, asistencia: attendance, restriccion: dietarySelect.value })
+                        .then(function (result) {
+                            setSending(false);
+                            // Solo se agradece si el script confirmó que guardó la fila.
+                            if (result && result.ok === true) {
+                                form.hidden = true;
+                                setStatus(attendance === "Sí" ? MSG_THANKS_YES : MSG_THANKS_NO, "success");
+                                statusEl.focus();
+                                return;
+                            }
+                            showError((result && result.error) || MSG_UNCONFIRMED);
+                        })
+                        .catch(function (error) {
+                            console.error("RSVP:", error);
+                            setSending(false);
+                            showError(MSG_UNCONFIRMED);
+                        });
+                });
+            })();
+        </script>
+    </body>
+</html>

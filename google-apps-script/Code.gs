@@ -5,7 +5,7 @@
  */
 
 var SHEET_NAME = "Hoja 1";
-var HEADERS = ["Fecha", "Nombre completo", "Asistencia", "Restricción alimentaria"];
+var HEADERS = ["Nombre completo", "Asistencia", "Restricción alimentaria"];
 var MAX_NAME_LENGTH = 120;
 var LOCK_TIMEOUT_MS = 15000;
 
@@ -31,7 +31,7 @@ function doPost(e) {
         if (ATTENDANCE_VALUES.indexOf(attendance) === -1) return fail("La opción de asistencia no es válida.");
         if (DIETARY_VALUES.indexOf(dietary) === -1) return fail("La restricción alimentaria no es válida.");
 
-        saveResponse([new Date(), escapeFormula(name), attendance, dietary]);
+        saveResponse([escapeFormula(name), attendance, dietary]);
         return jsonResponse({ ok: true });
     } catch (error) {
         console.error(error);

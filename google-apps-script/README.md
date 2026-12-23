@@ -12,8 +12,6 @@ Los nombres de los menús pueden variar un poco según el idioma de la cuenta; e
 
 Las respuestas van a la pestaña "Hoja 1"; los títulos de las columnas se crean solos con la primera. Si se le cambia el nombre a la pestaña, hay que cambiar también `SHEET_NAME` al principio de `Code.gs` y publicar una versión nueva; si no, el script crea otra pestaña "Hoja 1".
 
-Para que la fecha salga en hora de Uruguay: **Archivo > Configuración** (*File > Settings*) y elegir la zona horaria de Montevideo.
-
 **No sirve un archivo de Excel.** Si al lado del nombre aparece la etiqueta `.XLSX`, Apps Script no funciona en ese archivo. Hay que usar una hoja nueva o convertirlo con **Archivo > Guardar como Hojas de cálculo de Google** (*File > Save as Google Sheets*), que crea una copia aparte: el Excel original no recibe las respuestas.
 
 ## 2. Publicar el script
